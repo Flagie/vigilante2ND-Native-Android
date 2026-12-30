@@ -45,6 +45,14 @@ static void stall_dump(void *user, unsigned pc)
     u32 ra = p->cpu.r[31], sp = p->cpu.r[29];
     int i, ketemu = 0;
     dbg_log("stall", "reg pc=%08X ra=%08X sp=%08X v0=%08X a0=%08X", pc, ra, sp, p->cpu.r[2], p->cpu.r[4]);
+    dbg_log("stall", "cd cmd=%02X stage=%d stat=%02X mode=%02X irq=%02X/%02X lba=%u setloc=%u(%d) read=%d seek=%d play=%d busy=%d pend=%d resp2=%d",
+            p->cd.cmd, p->cd.cmd_stage, p->cd.stat, p->cd.mode, p->cd.irq_flags, p->cd.irq_enable,
+            p->cd.cur_lba, p->cd.setloc_lba, (int)p->cd.setloc_pending,
+            (int)p->cd.reading, (int)p->cd.seeking, (int)p->cd.playing,
+            (int)p->cd.busy, (int)p->cd.has_pending_sector, (int)p->cd.resp2_valid);
+    dbg_log("stall", "cd ev=%d read_ev=%d cyc=%llu mdec_dec=%u",
+            p->ev_time[EV_CDROM] != ~(u64)0, p->ev_time[EV_CDROM_READ] != ~(u64)0,
+            (unsigned long long)p->cycles, p->mdec.decodes);
     stall_kode(p, "loop", pc - 96, 48);
     stall_kode(p, "pemanggil ra", ra - 96, 32);
     for (i = 0; i < 64 && ketemu < 5; i++) { /* alamat kembali di stack */
@@ -595,18 +603,9 @@ int main(int argc, char **argv)
                 vb.execute(&vb, a.rec);
                 stat_add(&st.exec, SDL_GetTicksNS() - te);
             }
-            if (a.rec && !is_rgb24) {
-                pr.use_hires = true;
-                pr.display = &a.rec->display;
-                pr.native_w = a.rec->display.width;
-                pr.native_h = a.rec->display.height;
-            } else { /* video 24-bit */
-                pr.picture = nr_app_picture(&a, &pr.pic_w, &pr.pic_h, &nh);
-                pr.native_w = pr.pic_w; pr.native_h = nh;
-            }
             pillar_now = a.opt.gfx.widescreen && a.rec && a.rec->display.pillarbox;
             pr.pillarbox = pillar_now;
-            need_present = !freesync || !has_presented || is_rgb24 || floor_30 ||
+            need_present = !freesync || !has_presented || floor_30 ||
                            (a.p->mdec.decodes != last_mdec) ||
                            (a.p->gpu.flips != last_flips) ||
                            (w != last_win_w || h != last_win_h) ||
@@ -614,6 +613,15 @@ int main(int argc, char **argv)
                            overlay_dirty ||
                            (skip_streak >= 15 && a.p->gpu.prims != last_prims);
             do_present = need_present && !(fps30 && (tick & 1));
+            if (a.rec && !is_rgb24) {
+                pr.use_hires = true;
+                pr.display = &a.rec->display;
+                pr.native_w = a.rec->display.width;
+                pr.native_h = a.rec->display.height;
+            } else if (do_present) { /* video 24-bit */
+                pr.picture = nr_app_picture(&a, &pr.pic_w, &pr.pic_h, &nh);
+                pr.native_w = pr.pic_w; pr.native_h = nh;
+            }
             if (h > 0 && nr_canvas_resize(&cv, 256, 32)) {
                 if (do_present && (fps_int != last_fps_int || overlay_dirty)) {
                     nr_canvas_clear(&cv);
@@ -635,7 +643,7 @@ int main(int argc, char **argv)
                 pr.overlay_w = (256 * h) / 360;
                 pr.overlay_h = (32 * h) / 360;
             }
-            {
+            if (do_present) {
                 /* diagnosa: catat area gambar setiap kali berubah */
                 static int lw = -1, lh = -1;
                 int rx, ry, rw, rh;
@@ -662,17 +670,16 @@ int main(int argc, char **argv)
                 skip_streak++;
             }
         } else {
-        bool is_rgb24 = (a.rec && a.rec->display.rgb24);
         bool pillar_now = a.opt.gfx.widescreen && a.rec && a.rec->display.pillarbox;
         bool floor_30 = (since_flip >= 10 && skip_streak >= 1);
-        bool need_present = !freesync || !has_presented || is_rgb24 || floor_30 ||
+        bool need_present = !freesync || !has_presented || floor_30 ||
                             (a.p->mdec.decodes != last_mdec) ||
                             (a.p->gpu.flips != last_flips) ||
                             (w != last_win_w || h != last_win_h) ||
                             (pillar_now != last_pillar) ||
                             (skip_streak >= 15 && a.p->gpu.prims != last_prims);
         bool do_present = need_present && !(fps30 && (tick & 1));
-        px = nr_app_picture(&a, &pw, &ph, &nh);
+        px = do_present ? nr_app_picture(&a, &pw, &ph, &nh) : NULL;
         if (do_present && px && pw > 0 && ph > 0) {
             if (pw > tw || ph > th) {
                 if (tex) SDL_DestroyTexture(tex);
