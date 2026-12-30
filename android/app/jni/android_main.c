@@ -769,6 +769,11 @@ int main(int argc, char **argv)
                 NR_INFO("video", "perintah mdec %u, tick bergambar %u, jarak %.0f..%.0f ms, decode total %.1f ms, frame di disc %u, sektor tertimpa %u",
                         vid_cmd, vid_ticks, vid_min, vid_max, nr_prof_mdec / 1e6,
                         (unsigned)nr_str_frames, (unsigned)nr_cd_lost);
+            if (nr_str_frames || vid_ticks || nr_vd[3] || nr_vd[4])
+                NR_INFO("video2", "potongan disc %u diambil %u, frame utuh %u, dma-masuk %u/%u, dma-keluar %u/%u, keluar-kosong %u, irq %u",
+                        (unsigned)nr_vd[0], (unsigned)nr_vd[1], (unsigned)nr_vd[2], (unsigned)nr_vd[3], (unsigned)nr_vd[6],
+                        (unsigned)nr_vd[4], (unsigned)nr_vd[7], (unsigned)nr_vd[5], (unsigned)nr_vd[8]);
+            SDL_zeroa(nr_vd);
             nr_str_frames = nr_cd_lost = 0;
             vid_cmd = vid_ticks = 0;
             vid_min = vid_max = 0;

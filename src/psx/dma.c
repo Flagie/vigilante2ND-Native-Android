@@ -3,6 +3,7 @@
  * raised after a short modelled delay so that software polling the busy bit
  * observes a transfer in progress like on hardware. */
 #include "psx.h"
+#include "common/prof.h"
 
 #include <string.h>
 
@@ -43,8 +44,28 @@ u32 dma_read(psx *p, u32 addr)
     return 0;
 }
 
+/* diag: potongan video yang benar-benar diambil game lewat DMA CD */
+static void diag_str(const u8 *s)
+{
+    static u32 last_frame = ~0u, last_chunk = ~0u, got;
+    u32 chunk, total, frame;
+    if (!(s[24] == 0x60 && s[25] == 0x01 && s[26] == 0x01 && s[27] == 0x80)) return;
+    chunk = s[28] | (s[29] << 8);
+    total = s[30] | (s[31] << 8);
+    frame = nr_rd32(s + 32);
+    if (frame == last_frame && chunk == last_chunk) return; /* header lalu data: hitung sekali */
+    if (frame != last_frame) got = 0;
+    last_frame = frame;
+    last_chunk = chunk;
+    nr_vd[1]++;
+    if (++got == total) nr_vd[2]++;
+}
+
 static void finish(psx *p, int ch)
 {
+    if (ch == DMA_MDEC_IN) nr_vd[6]++;
+    if (ch == DMA_MDEC_OUT) nr_vd[7]++;
+    if (ch <= DMA_MDEC_OUT && (p->dma.dicr & (1u << (16 + ch)))) nr_vd[8]++;
     p->dma.chcr[ch] &= ~((1u << 24) | (1u << 28));
     if (p->dma.dicr & (1u << (16 + ch))) {
         p->dma.dicr |= 1u << (24 + ch);
@@ -62,6 +83,13 @@ static void do_transfer(psx *p, int ch)
     u32 addr = d->madr[ch] & 0x1FFFFC;
     u32 words, i;
     u64 cost;
+
+    if (ch == DMA_CDROM) diag_str(p->cd.sector);
+    if (ch == DMA_MDEC_IN) nr_vd[3]++;
+    if (ch == DMA_MDEC_OUT) {
+        nr_vd[4]++;
+        if (p->mdec.out_pos >= p->mdec.out_len) nr_vd[5]++;
+    }
 
     if (ch == DMA_OTC) {
         words = d->bcr[ch] & 0xFFFF;

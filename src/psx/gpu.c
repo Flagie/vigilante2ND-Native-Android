@@ -20,6 +20,7 @@
 #include "common/prof.h"
 
 uint64_t nr_prof_gpu, nr_prof_spu, nr_prof_swr, nr_prof_mdec, nr_str_frames, nr_cd_lost;
+uint64_t nr_vd[9];
 bool nr_gpu_skip_sw = false; /* skip software rasterization when GPU replay is active */
 bool nr_pgxp_light = false;
 float nr_pgxp_far = 0.0f;       /* PGXP only up to this depth; 0 = everywhere */

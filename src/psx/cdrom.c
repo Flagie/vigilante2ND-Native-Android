@@ -641,6 +641,7 @@ void cdrom_read_event(psx *p)
         p->pcprof->sector_hits[c->cur_lba] = 1;
     c->cur_lba++;
     c->sectors_read++;
+    if (raw[24] == 0x60 && raw[25] == 0x01 && raw[26] == 0x01 && raw[27] == 0x80) nr_vd[0]++;
     /* diag: potongan pertama tiap frame video STR yang lewat dari disc */
     if (raw[24] == 0x60 && raw[25] == 0x01 && raw[26] == 0x01 && raw[27] == 0x80 && raw[28] == 0 && raw[29] == 0)
         nr_str_frames++;
