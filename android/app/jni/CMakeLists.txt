@@ -11,7 +11,10 @@ FetchContent_MakeAvailable(sdl3)
 
 # Optimasi lebih agresif untuk engine dan frontend (-O3 + LTO)
 # LTO lewat lld; CMAKE_INTERPROCEDURAL_OPTIMIZATION di CMake 3.22 bisa memaksa ld.gold
-add_compile_options(-O3 -flto=thin)
+add_compile_options(-O3 -flto=thin -funroll-loops -fomit-frame-pointer)
+if(ANDROID AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+  add_compile_options(-march=armv8-a+simd)
+endif()
 add_link_options(-flto=thin)
 
 # Engine: source di folder utama repo
