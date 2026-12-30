@@ -321,6 +321,7 @@ public class LauncherActivity extends Activity {
         left.setPadding(dp(56), dp(16), dp(24), dp(16));
         TextView title = label("VIGILANTE 8: 2ND OFFENSE", 34, RumbleUi.ACCENT);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD_ITALIC);
+        title.setVisibility(View.INVISIBLE); /* logo sudah ada di gambar latar; ruangnya tetap */
         left.addView(title, stacked(-1, 2));
         left.addView(label(t("Mod by Flagie", "Mod oleh Flagie"), 14, Color.LTGRAY), stacked(-1, 18));
         if (hasDisc()) menu(left, t("PLAY", "MAIN"), true, () -> startActivity(new Intent(this, GameActivity.class)));
