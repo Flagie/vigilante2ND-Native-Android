@@ -333,7 +333,7 @@ static void accept_word(psx *p, u32 v)
 void mdec_write(psx *p, u32 reg, u32 v)
 {
     psx_mdec *m = &p->mdec;
-    if (reg == 0) { accept_word(p, v); return; }
+    if (reg == 0) { accept_word(p, v); dma_mdec_kick(p); return; }
     if (v & 0x80000000u) {
         m->state = 0;
         m->in_len = m->out_len = m->out_pos = 0;

@@ -513,6 +513,7 @@ void dma_reset(psx *p);
 u32 dma_read(psx *p, u32 addr);
 void dma_write(psx *p, u32 addr, u32 v);
 void dma_event(psx *p);
+void dma_mdec_kick(psx *p);
 
 /* timers.c */
 void timers_reset(psx *p);

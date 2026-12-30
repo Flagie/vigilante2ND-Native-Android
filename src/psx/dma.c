@@ -13,6 +13,18 @@ enum { DMA_MDEC_IN = 0, DMA_MDEC_OUT, DMA_GPU, DMA_CDROM, DMA_SPU, DMA_PIO, DMA_
  * begitu yang paling cepat selesai */
 static u64 g_due[7];
 
+/* DMA keluaran MDEC menunggu sampai ada piksel, seperti di hardware */
+static bool g_out_wait;
+static void do_transfer(psx *p, int ch);
+
+void dma_mdec_kick(psx *p)
+{
+    if (g_out_wait && p->mdec.out_pos < p->mdec.out_len) {
+        g_out_wait = false;
+        do_transfer(p, DMA_MDEC_OUT);
+    }
+}
+
 static void schedule_next(psx *p)
 {
     u64 when = UINT64_MAX;
@@ -26,6 +38,7 @@ static void schedule_next(psx *p)
 void dma_reset(psx *p)
 {
     memset(g_due, 0, sizeof(g_due));
+    g_out_wait = false;
     memset(&p->dma, 0, sizeof(p->dma));
     p->dma.dpcr = 0x07654321;
 }
@@ -103,7 +116,12 @@ static void do_transfer(psx *p, int ch)
     if (ch == DMA_MDEC_IN) nr_vd[3]++;
     if (ch == DMA_MDEC_OUT) {
         nr_vd[4]++;
-        if (p->mdec.out_pos >= p->mdec.out_len) nr_vd[5]++;
+        if (p->mdec.out_pos >= p->mdec.out_len) {
+            nr_vd[5]++; /* diag: sekarang berarti DMA yang harus menunggu */
+            nr_vd[4]--; /* dihitung lagi saat benar-benar jalan */
+            g_out_wait = true;
+            return;
+        }
     }
 
     if (ch == DMA_OTC) {
@@ -196,6 +214,7 @@ static void do_transfer(psx *p, int ch)
     if (ch == DMA_MDEC_OUT) cost *= 14;
     g_due[ch] = p->cycles + cost + 16;
     schedule_next(p);
+    if (ch == DMA_MDEC_IN) dma_mdec_kick(p);
 }
 
 void dma_event(psx *p)
@@ -243,6 +262,12 @@ void dma_write(psx *p, u32 addr, u32 v)
              * block transfer runs, so the previous one would already be
              * over), the previous transfer is completed first instead of the
              * new request being dropped. */
+            if (ch == DMA_MDEC_OUT && g_out_wait) {
+                /* dibatalkan atau dimulai ulang sebelum ada data: tidak ada
+                 * yang tersalin, jadi jangan kirim tanda selesai */
+                g_out_wait = false;
+                p->dma.active &= ~(1u << ch);
+            }
             if ((v & (1u << 24)) && (p->dma.active & (1u << ch))) {
                 p->dma.active &= ~(1u << ch);
                 p->dma.pending_done &= ~(1u << ch);
