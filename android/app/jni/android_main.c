@@ -422,6 +422,8 @@ int main(int argc, char **argv)
     u32 last_mdec = 0;
     int last_win_w = -1, last_win_h = -1;
     bool last_pillar = false;
+    u16 last_down = 0;
+    unsigned input_wake = 0, since_flip = 0;
     unsigned skip_pres = 0, skip_streak = 0;
     unsigned tick = 0;
     unsigned shown = 0;   /* gambar yang benar-benar ditampilkan */
@@ -572,12 +574,18 @@ int main(int argc, char **argv)
         if (au && n && SDL_GetAudioStreamQueued(au) < 44100 * 4 * 15 / 100) SDL_PutAudioStreamData(au, pcm, (int)n * 4);
 
         t2 = SDL_GetTicksNS();
+        if (a.p->gpu.flips != last_flips) since_flip = 0;
+        else if (since_flip < 1000) since_flip++;
+        if (down != last_down) input_wake = 30;
+        else if (input_wake > 0) input_wake--;
+        last_down = down;
         if (dbg_enabled()) dbg_begin(dbg_sec_img);
         if (gpu) {
             nr_vpresent pr;
             char text[32];
             bool is_rgb24 = (a.rec && a.rec->display.rgb24);
             bool pillar_now;
+            bool menu_wake = (since_flip >= 10 && input_wake > 0);
             bool need_present, do_present;
             static int last_fps_int = -1, last_rev = -1;
             int fps_int = (int)(fps + 0.5f);
@@ -602,7 +610,7 @@ int main(int argc, char **argv)
             }
             pillar_now = a.opt.gfx.widescreen && a.rec && a.rec->display.pillarbox;
             pr.pillarbox = pillar_now;
-            need_present = !freesync || !has_presented || is_rgb24 ||
+            need_present = !freesync || !has_presented || is_rgb24 || menu_wake ||
                            (a.p->mdec.decodes != last_mdec) ||
                            (a.p->gpu.flips != last_flips) ||
                            (w != last_win_w || h != last_win_h) ||
@@ -660,7 +668,8 @@ int main(int argc, char **argv)
         } else {
         bool is_rgb24 = (a.rec && a.rec->display.rgb24);
         bool pillar_now = a.opt.gfx.widescreen && a.rec && a.rec->display.pillarbox;
-        bool need_present = !freesync || !has_presented || is_rgb24 ||
+        bool menu_wake = (since_flip >= 10 && input_wake > 0);
+        bool need_present = !freesync || !has_presented || is_rgb24 || menu_wake ||
                             (a.p->mdec.decodes != last_mdec) ||
                             (a.p->gpu.flips != last_flips) ||
                             (w != last_win_w || h != last_win_h) ||
