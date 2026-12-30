@@ -57,6 +57,11 @@ public class GameActivity extends SDLActivity {
         }
         if (p.getInt("stretch", 1) == 1) a.add("--stretch");
         if (p.getInt("skipintro", 0) == 1) a.add("--skip-intro");
+        if (p.getInt("infhealth", 0) == 1) a.add("--inf-health");
+        if (p.getInt("infammo", 0) == 1) a.add("--inf-ammo");
+        if (p.getInt("fastreload", 0) == 1) a.add("--fast-reload");
+        if (p.getInt("unlockchars", 0) == 1) a.add("--unlock-chars");
+        if (p.getInt("unlockmaps", 0) == 1) a.add("--unlock-maps");
         a.add("--internal-res");
         a.add(String.valueOf(p.getInt("res", 3) + 1));
         a.add("--filter");

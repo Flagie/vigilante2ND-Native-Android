@@ -235,6 +235,11 @@ public class LauncherActivity extends Activity {
             }
         } else {
             option(rows, t("Skip intro cutscene", "Lewati cutscene intro"), "skipintro", 0, off, on);
+            option(rows, t("Infinite health", "Darah tak terbatas"), "infhealth", 0, off, on);
+            option(rows, t("Infinite ammo", "Peluru tak terbatas"), "infammo", 0, off, on);
+            option(rows, t("Fast reload", "Reload cepat"), "fastreload", 0, off, on);
+            option(rows, t("Unlock all characters", "Buka semua karakter"), "unlockchars", 0, off, on);
+            option(rows, t("Unlock all maps", "Buka semua map"), "unlockmaps", 0, off, on);
         }
         LinearLayout body = new LinearLayout(this);
         body.addView(scroll(tabs), new LinearLayout.LayoutParams(dp(170), -1));

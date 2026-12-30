@@ -76,6 +76,11 @@ extern bool nr_gpu_skip_sw;      /* src/psx/gpu.c */
 static float wide_ar = 16.0f / 9.0f;
 static bool stretch;
 static bool skip_intro; /* menu Mods */
+static bool inf_health; /* menu Mods: darah tak terbatas (ELBICNIVNI) */
+static bool inf_ammo;   /* menu Mods: peluru tak terbatas */
+static bool fast_reload;/* menu Mods: reload cepat (RAPID_FIRE) */
+static bool unlock_chars; /* menu Mods: buka semua karakter */
+static bool unlock_maps;  /* menu Mods: buka semua map */
 
 #define FPS (53693175.0 / (3413.0 * 263.0))
 
@@ -440,6 +445,11 @@ int main(int argc, char **argv)
         if (!SDL_strcmp(argv[i], "--sharp")) sharp = true; /* khusus Android */
         else if (!SDL_strcmp(argv[i], "--stretch")) stretch = true;
         else if (!SDL_strcmp(argv[i], "--skip-intro")) skip_intro = true;
+        else if (!SDL_strcmp(argv[i], "--inf-health")) inf_health = true;
+        else if (!SDL_strcmp(argv[i], "--inf-ammo")) inf_ammo = true;
+        else if (!SDL_strcmp(argv[i], "--fast-reload")) fast_reload = true;
+        else if (!SDL_strcmp(argv[i], "--unlock-chars")) unlock_chars = true;
+        else if (!SDL_strcmp(argv[i], "--unlock-maps")) unlock_maps = true;
         else if (!SDL_strcmp(argv[i], "--fps30")) fps30 = true; /* khusus Android */
         else if (!SDL_strcmp(argv[i], "--freesync")) freesync = true; /* present adaptif */
         else if (!SDL_strcmp(argv[i], "--info")) show_info = true;
@@ -536,6 +546,46 @@ int main(int argc, char **argv)
                 } else if (diam < 10 && hitung < 300) {
                     if (hitung % 24 < 6) down |= PAD_SELECT | PAD_START;
                     hitung++;
+                }
+            }
+        }
+        /* Mods: patch RAM PS1 NTSC-U (SLUS-00868) untuk Darah/Peluru/Reload/Unlock */
+        if (a.p && a.frame > 60 && (inf_health || inf_ammo || fast_reload || unlock_chars || unlock_maps)) {
+            u8 *ram = a.p->ram;
+            if (inf_health || fast_reload || unlock_chars) {
+                u16 cheat_mask = (u16)(ram[0x06A830] | (ram[0x06A831] << 8));
+                if (inf_health) cheat_mask |= 0x0008u;   /* ELBICNIVNI (Invincible) */
+                if (fast_reload) cheat_mask |= 0x0800u;  /* RAPID_FIRE (No firing delay) */
+                if (unlock_chars) cheat_mask |= 0x0200u; /* All Characters Unlocked */
+                ram[0x06A830] = (u8)(cheat_mask & 0xFFu);
+                ram[0x06A831] = (u8)((cheat_mask >> 8) & 0xFFu);
+            }
+            if (unlock_chars) {
+                for (u32 c = 0; c < 18u; c++) {
+                    u32 off = 0x06BAF8u + c * 0x0Au;
+                    ram[off] = 0xFFu;
+                    ram[off + 1] = 0x01u;
+                }
+            }
+            if (unlock_maps) {
+                u16 mask2 = (u16)(ram[0x06A832] | (ram[0x06A833] << 8));
+                mask2 |= 0x0010u; /* Open All Original V8 Levels */
+                ram[0x06A832] = (u8)(mask2 & 0xFFu);
+                ram[0x06A833] = (u8)((mask2 >> 8) & 0xFFu);
+            }
+            if (inf_ammo) {
+                static const u32 ammo_addrs[] = {
+                    0x04475Au, /* Interceptor Missiles */
+                    0x0437B2u, /* Bull's Eye Rockets */
+                    0x0468B6u, /* Sky Hammer Mortar */
+                    0x0453A2u, /* Bruiser Cannon */
+                    0x047BD6u, /* Roadkill Mines */
+                    0x049076u, /* Brimstone Burner */
+                };
+                for (unsigned k = 0; k < SDL_arraysize(ammo_addrs); k++) {
+                    u32 off = ammo_addrs[k];
+                    ram[off] = 0x00u;
+                    ram[off + 1] = 0x24u;
                 }
             }
         }
