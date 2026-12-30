@@ -185,6 +185,9 @@ static void io_write(psx *p, u32 ph, u32 v, int width)
     if (off >= 0x80 && off < 0x100) {
         if (width != 4) {
             u32 cur = dma_read(p, ph & ~3u);
+            /* DICR: bit 24-30 di-ack dengan menulis 1. Byte yang tidak ditulis
+             * tidak boleh ikut meng-ack tanda selesai yang belum dibaca. */
+            if ((ph & 0x7Cu) == 0x74u) cur &= 0x00FFFFFFu;
             u32 sh = (ph & 3) * 8;
             u32 mask = (width == 2 ? 0xFFFFu : 0xFFu) << sh;
             v = (cur & ~mask) | ((v << sh) & mask);
