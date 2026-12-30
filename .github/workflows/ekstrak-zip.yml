@@ -45,8 +45,8 @@ jobs:
             cp -r "$SUMBER/." .
             rm -f "$Z"
           done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Flagie"
+          git config user.email "sietupai.gojek@gmail.com"
           git add -A
           if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
           git commit -m "Ekstrak ZIP: ${ZIPS[*]}"
