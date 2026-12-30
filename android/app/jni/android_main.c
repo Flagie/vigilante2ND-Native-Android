@@ -39,6 +39,19 @@ static void stall_kode(psx *p, const char *judul, u32 awal, int n)
     }
 }
 
+/* diag: tulis isi RAM game ke log (baris yang isinya nol semua dilewati) */
+static void dump_ram(psx *p, u32 awal, u32 akhir)
+{
+    u32 a;
+    for (a = awal; a < akhir; a += 32) {
+        u32 w[8], ada = 0;
+        int i;
+        for (i = 0; i < 8; i++) { w[i] = psx_ram_r32(p, a + (u32)i * 4); ada |= w[i]; }
+        if (ada) NR_INFO("ram", "%08X %08X %08X %08X %08X %08X %08X %08X %08X",
+                         a, w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]);
+    }
+}
+
 static void stall_dump(void *user, unsigned pc)
 {
     psx *p = (psx *)user;
@@ -773,6 +786,21 @@ int main(int argc, char **argv)
                 NR_INFO("video2", "potongan disc %u diambil %u, frame utuh %u, dma-masuk %u/%u, dma-keluar %u/%u, keluar-kosong %u, irq %u",
                         (unsigned)nr_vd[0], (unsigned)nr_vd[1], (unsigned)nr_vd[2], (unsigned)nr_vd[3], (unsigned)nr_vd[6],
                         (unsigned)nr_vd[4], (unsigned)nr_vd[7], (unsigned)nr_vd[5], (unsigned)nr_vd[8]);
+            { /* sekali saat video tidak diambil, sekali saat diambil tapi tidak di-decode */
+                static bool dumped[2];
+                int k = -1;
+                if (nr_vd[0] >= 100 && nr_vd[3] == 0) {
+                    if (nr_vd[1] == 0) k = 0;
+                    else if (nr_vd[1] >= 100) k = 1;
+                }
+                if (k >= 0 && !dumped[k]) {
+                    dumped[k] = true;
+                    NR_INFO("ram", "== mulai dump %d pc=%08X ra=%08X sp=%08X", k, a.p->cpu.pc, a.p->cpu.r[31], a.p->cpu.r[29]);
+                    dump_ram(a.p, k == 0 ? 0x80010000u : 0x80060000u, 0x8006C000u);
+                    dump_ram(a.p, 0x801E0000u, 0x80200000u);
+                    NR_INFO("ram", "== selesai dump %d", k);
+                }
+            }
             SDL_zeroa(nr_vd);
             nr_str_frames = nr_cd_lost = 0;
             vid_cmd = vid_ticks = 0;
