@@ -49,11 +49,11 @@ public class GameActivity extends SDLActivity {
     protected String[] getArguments() {
         android.content.SharedPreferences p = getSharedPreferences("gfx", MODE_PRIVATE);
         java.util.List<String> a = new java.util.ArrayList<>();
-        int aspect = p.getInt("aspect", 2); // 0 = 4:3, 1 = 16:9, 2 = 20:9, 3 = 21:9
+        int aspect = p.getInt("aspect", 3); // 0 = 4:3, 1 = 3:2, 2 = 16:10, 3 = 16:9, 4 = 20:9, 5 = 21:9
         if (aspect > 0) {
             a.add("--widescreen");
             a.add("--wide-aspect");
-            a.add(new String[] { "16", "20", "21" }[aspect - 1]);
+            a.add(new String[] { "15", "10", "16", "20", "21" }[Math.min(aspect, 5) - 1]);
         }
         if (p.getInt("stretch", 0) == 1) a.add("--stretch");
         if (p.getInt("skipintro", 0) == 1) a.add("--skip-intro");

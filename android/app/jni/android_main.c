@@ -431,7 +431,9 @@ int main(int argc, char **argv)
         else if (!SDL_strcmp(argv[i], "--present") && i + 1 < argc) i++; /* sudah dipakai di atas */
         else if (!SDL_strcmp(argv[i], "--wide-aspect") && i + 1 < argc) {
             int n = SDL_atoi(argv[++i]);
-            if (n == 20) { nr_ws_num = 3; nr_ws_den = 5; wide_ar = 20.0f / 9.0f; }
+            if (n == 15) { nr_ws_num = 8; nr_ws_den = 9; wide_ar = 3.0f / 2.0f; }
+            else if (n == 10) { nr_ws_num = 5; nr_ws_den = 6; wide_ar = 16.0f / 10.0f; }
+            else if (n == 20) { nr_ws_num = 3; nr_ws_den = 5; wide_ar = 20.0f / 9.0f; }
             else if (n == 21) { nr_ws_num = 4; nr_ws_den = 7; wide_ar = 21.0f / 9.0f; }
         }
         else args[nargs++] = argv[i];
