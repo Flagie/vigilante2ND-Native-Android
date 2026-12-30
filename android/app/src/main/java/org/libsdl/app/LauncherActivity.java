@@ -97,7 +97,7 @@ public class LauncherActivity extends Activity {
         Button b = button(s, primary, action);
         b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         if (primary) b.setTextSize(24);
-        page.addView(b, stacked(dp(320), 10));
+        page.addView(b, stacked(dp(280), 8));
     }
 
     private void show(View body) {
@@ -317,36 +317,35 @@ public class LauncherActivity extends Activity {
     private void build() {
         if (settings) { buildSettings(); return; }
         LinearLayout left = column();
-        left.setGravity(Gravity.CENTER_VERTICAL);
-        left.setPadding(dp(56), dp(16), dp(24), dp(16));
-        TextView title = label("VIGILANTE 8: 2ND OFFENSE", 34, RumbleUi.ACCENT);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD_ITALIC);
-        title.setVisibility(View.INVISIBLE); /* logo sudah ada di gambar latar; ruangnya tetap */
-        left.addView(title, stacked(-1, 2));
-        left.addView(label(t("Mod by Flagie", "Mod oleh Flagie"), 14, Color.LTGRAY), stacked(-1, 18));
+        // logo ada di gambar latar (sampai kira-kira 38% tinggi layar): isi mulai di bawahnya
+        left.setPadding(dp(40), Math.round(getResources().getDisplayMetrics().heightPixels * 0.40f), dp(24), dp(12));
+        left.addView(label(t("Mod by Flagie", "Mod oleh Flagie"), 14, Color.LTGRAY), stacked(-1, 8));
         if (hasDisc()) menu(left, t("PLAY", "MAIN"), true, () -> startActivity(new Intent(this, GameActivity.class)));
         menu(left, t("Settings", "Pengaturan"), false, () -> { settings = true; build(); });
         menu(left, t("Edit touch buttons", "Atur posisi tombol sentuh"), false,
                 () -> RumbleTouchOverlay.showEditor(this));
-        left.addView(label(t("Original source: ", "Sumber asli: ")
-                + "NR Engine, ChromusMaster (MIT)\ngithub.com/ChromusMaster/Nascar-Rumble-PC\n"
-                + t("Android port: ", "Port Android: ") + "Flagie", 12, Color.GRAY));
 
-        LinearLayout right = column();
-        right.setGravity(Gravity.BOTTOM);
-        right.setPadding(0, dp(16), dp(48), dp(16));
-        LinearLayout disc = column();
-        disc.setBackgroundColor(PANEL);
-        disc.setPadding(dp(16), dp(14), dp(16), dp(14));
-        disc.addView(label(importing ? t("Importing disc image…", "Mengimpor disc image…")
+        // status disc, versi, dan kredit: satu kotak kecil di pojok kanan bawah
+        LinearLayout info = column();
+        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+        box.setColor(0xC0121212);
+        box.setCornerRadius(dp(8));
+        info.setBackground(box);
+        info.setPadding(dp(14), dp(10), dp(14), dp(10));
+        info.addView(label(importing ? t("Importing disc image…", "Mengimpor disc image…")
                 : hasDisc() ? t("✓ Disc image ready", "✓ Disc image dimuat")
                 : t("No disc image yet (.cue + .bin, PS1)", "Belum ada disc image (.cue + .bin, PS1)"),
-                14, Color.WHITE));
-        if (!hasDisc()) disc.addView(button(t("Select disc", "Pilih disc"), true, this::pick));
-        right.addView(disc, stacked(-1, 10));
-        TextView ver = label(t("Version ", "Versi ") + version(), 12, Color.GRAY);
-        ver.setGravity(Gravity.END);
-        right.addView(ver, stacked(-1, 0));
+                13, Color.WHITE), stacked(-2, 4));
+        if (!hasDisc()) info.addView(button(t("Select disc", "Pilih disc"), true, this::pick), stacked(-2, 6));
+        info.addView(label(t("Original source: ", "Sumber asli: ")
+                + "NR Engine, ChromusMaster (MIT)\ngithub.com/ChromusMaster/Nascar-Rumble-PC\n"
+                + t("Android port: ", "Port Android: ") + "Flagie  ·  "
+                + t("Version ", "Versi ") + version(), 10, Color.LTGRAY), stacked(-2, 0));
+
+        LinearLayout right = column();
+        right.setGravity(Gravity.BOTTOM | Gravity.END);
+        right.setPadding(0, dp(16), dp(24), dp(16));
+        right.addView(info, stacked(-2, 0));
 
         LinearLayout columns = new LinearLayout(this);
         columns.addView(scroll(left), new LinearLayout.LayoutParams(0, -1, 1.2f));
@@ -360,7 +359,7 @@ public class LauncherActivity extends Activity {
         View shade = new View(this);
         shade.setBackground(new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] { 0xF0121212, 0xA0121212, 0x10121212 }));
+                new int[] { 0xD0121212, 0x70121212, 0x00121212 }));
         home.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         home.addView(columns, new android.widget.FrameLayout.LayoutParams(-1, -1));
         show(home);
