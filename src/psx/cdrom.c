@@ -321,8 +321,11 @@ static void start_read(psx *p)
         c->stat = (u8)((c->stat & ~(ST_READ | ST_PLAY)) | ST_SEEK);
     } else {
         t = c->read_period;
+        c->seeking = false;
         c->stat = (u8)((c->stat & ~(ST_SEEK | ST_PLAY)) | ST_READ);
     }
+    c->playing = false;
+    c->scan = 0;
     c->motor_on = true;
     c->stat |= ST_MOTOR;
     c->reading = true;
