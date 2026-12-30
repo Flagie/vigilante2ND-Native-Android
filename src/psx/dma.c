@@ -9,8 +9,23 @@
 
 enum { DMA_MDEC_IN = 0, DMA_MDEC_OUT, DMA_GPU, DMA_CDROM, DMA_SPU, DMA_PIO, DMA_OTC };
 
+/* waktu selesai tiap channel: sebelumnya semua DMA tertunda ikut selesai
+ * begitu yang paling cepat selesai */
+static u64 g_due[7];
+
+static void schedule_next(psx *p)
+{
+    u64 when = UINT64_MAX;
+    int ch;
+    for (ch = 0; ch < 7; ch++)
+        if ((p->dma.pending_done & (1u << ch)) && g_due[ch] < when) when = g_due[ch];
+    p->ev_time[EV_DMA] = when;
+    psx_update_next_event(p);
+}
+
 void dma_reset(psx *p)
 {
+    memset(g_due, 0, sizeof(g_due));
     memset(&p->dma, 0, sizeof(p->dma));
     p->dma.dpcr = 0x07654321;
 }
@@ -176,21 +191,23 @@ static void do_transfer(psx *p, int ch)
         u64 gb = gpu_busy_remaining(p);
         if (gb > cost) cost = gb;
     }
-    {
-        u64 when = p->cycles + cost + 16;
-        if (p->ev_time[EV_DMA] == UINT64_MAX || when < p->ev_time[EV_DMA]) {
-            p->ev_time[EV_DMA] = when;
-            psx_update_next_event(p);
-        }
-    }
+    /* MDEC asli butuh waktu untuk menghasilkan piksel: kira-kira 2700 siklus per
+     * makroblok 24-bit (14 siklus per word), bukan 1 siklus per word */
+    if (ch == DMA_MDEC_OUT) cost *= 14;
+    g_due[ch] = p->cycles + cost + 16;
+    schedule_next(p);
 }
 
 void dma_event(psx *p)
 {
     int ch;
-    u32 pend = p->dma.pending_done;
-    p->dma.pending_done = 0;
-    for (ch = 0; ch < 7; ch++) if (pend & (1u << ch)) { p->dma.active &= ~(1u << ch); finish(p, ch); }
+    for (ch = 0; ch < 7; ch++)
+        if ((p->dma.pending_done & (1u << ch)) && g_due[ch] <= p->cycles) {
+            p->dma.pending_done &= ~(1u << ch);
+            p->dma.active &= ~(1u << ch);
+            finish(p, ch);
+        }
+    schedule_next(p);
 }
 
 static void maybe_start(psx *p, int ch)
