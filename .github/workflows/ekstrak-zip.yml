@@ -46,7 +46,7 @@ jobs:
             rm -f "$Z"
           done
           git config user.name "Flagie"
-          git config user.email "ALAMAT_NOREPLY"
+          git config user.email "95110667+Flagie@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
           git commit -m "Ekstrak ZIP: ${ZIPS[*]}"
