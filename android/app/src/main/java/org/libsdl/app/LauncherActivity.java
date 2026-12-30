@@ -194,9 +194,9 @@ public class LauncherActivity extends Activity {
                 RumbleUi.setIndonesian(this, !RumbleUi.indonesian(this));
                 build();
             });
-            option(rows, t("Resolution", "Resolusi"), "res", 0, "1x", "2x", "3x", "4x");
-            option(rows, t("Aspect ratio", "Rasio layar"), "aspect", 3, "4:3", "3:2", "16:10", "16:9", "20:9", "21:9");
-            option(rows, t("Stretch to screen", "Stretch penuh"), "stretch", 0, off, on);
+            option(rows, t("Resolution", "Resolusi"), "res", 3, "1x", "2x", "3x", "4x");
+            option(rows, t("Aspect ratio", "Rasio layar"), "aspect", 1, "4:3", "3:2", "16:10");
+            option(rows, t("Stretch to screen", "Stretch penuh"), "stretch", 1, off, on);
             option(rows, t("Smooth scaling", "Gambar halus"), "smooth", 1, off, on);
         } else if (tab == 1) {
             option(rows, "Renderer", "gpu", 1, "CPU", "GPU (beta)");
