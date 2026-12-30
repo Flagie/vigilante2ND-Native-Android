@@ -56,6 +56,7 @@ public class GameActivity extends SDLActivity {
             a.add(new String[] { "16", "20", "21" }[aspect - 1]);
         }
         if (p.getInt("stretch", 0) == 1) a.add("--stretch");
+        if (p.getInt("skipintro", 0) == 1) a.add("--skip-intro");
         a.add("--internal-res");
         a.add(String.valueOf(p.getInt("res", 0) + 1));
         a.add("--filter");

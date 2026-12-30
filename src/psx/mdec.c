@@ -270,6 +270,7 @@ static void accept_word(psx *p, u32 v)
         m->status = (m->status & ~0x07800000u) | (((v >> 25) & 0xF) << 23);
         if (c == 1) {
             m->state = 1;
+            m->decodes++;
             m->words_left = v & 0xFFFF;
             m->in_len = 0;
             if (m->words_left == 0) m->state = 0;

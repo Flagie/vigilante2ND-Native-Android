@@ -100,25 +100,9 @@ public class LauncherActivity extends Activity {
         page.addView(b, stacked(dp(320), 10));
     }
 
-    private View checker() {
-        return new View(this) {
-            private final android.graphics.Paint p = new android.graphics.Paint();
-            @Override
-            protected void onDraw(android.graphics.Canvas c) {
-                int s = Math.max(1, getHeight() / 2);
-                for (int y = 0; y < 2; y++)
-                    for (int x = 0; x * s < getWidth(); x++) {
-                        p.setColor((x + y) % 2 == 0 ? Color.WHITE : Color.BLACK);
-                        c.drawRect(x * s, y * s, (x + 1) * s, (y + 1) * s, p);
-                    }
-            }
-        };
-    }
-
     private void show(View body) {
         LinearLayout page = column();
         page.setBackgroundColor(BG);
-        page.addView(checker(), new LinearLayout.LayoutParams(-1, dp(12)));
         page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(page);
     }
@@ -197,7 +181,7 @@ public class LauncherActivity extends Activity {
         page.addView(header, stacked(-1, 8));
 
         LinearLayout tabs = column(), rows = column();
-        String[] names = { t("Display", "Tampilan"), t("Graphics", "Grafis"), t("Controls", "Kontrol"), "Data" };
+        String[] names = { t("Display", "Tampilan"), t("Graphics", "Grafis"), t("Controls", "Kontrol"), "Mods", "Data" };
         for (int i = 0; i < names.length; i++) {
             final int n = i;
             Button b = button(names[i], tab == i, () -> { tab = n; build(); });
@@ -236,7 +220,7 @@ public class LauncherActivity extends Activity {
                 RumbleTouchOverlay.buzz(this);
                 build();
             });
-        } else {
+        } else if (tab == 4) {
             action(rows, "Save game", t("Export", "Ekspor"), () -> create(SAVE_OUT, "memcard1.mcd"));
             action(rows, "Save game", t("Import", "Impor"), this::confirmImport);
             action(rows, "Disc image", t("Replace", "Ganti"), this::pick);
@@ -249,6 +233,8 @@ public class LauncherActivity extends Activity {
             if (logOn) {
                 action(rows, t("Save log", "Simpan log"), t("Save", "Simpan"), () -> create(LOG_OUT, "nrengine.log"));
             }
+        } else {
+            option(rows, t("Skip intro cutscene", "Lewati cutscene intro"), "skipintro", 0, off, on);
         }
         LinearLayout body = new LinearLayout(this);
         body.addView(scroll(tabs), new LinearLayout.LayoutParams(dp(170), -1));

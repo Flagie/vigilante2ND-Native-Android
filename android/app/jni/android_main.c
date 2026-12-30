@@ -67,6 +67,7 @@ extern float nr_pgxp_far;         /* src/psx/gpu.c */
 extern bool nr_gpu_skip_sw;      /* src/psx/gpu.c */
 static float wide_ar = 16.0f / 9.0f;
 static bool stretch;
+static bool skip_intro; /* menu Mods */
 
 #define FPS (53693175.0 / (3413.0 * 263.0))
 
@@ -420,6 +421,7 @@ int main(int argc, char **argv)
     for (i = 1; i < argc && nargs < 24; i++) {
         if (!SDL_strcmp(argv[i], "--sharp")) sharp = true; /* khusus Android */
         else if (!SDL_strcmp(argv[i], "--stretch")) stretch = true;
+        else if (!SDL_strcmp(argv[i], "--skip-intro")) skip_intro = true;
         else if (!SDL_strcmp(argv[i], "--fps30")) fps30 = true; /* khusus Android */
         else if (!SDL_strcmp(argv[i], "--info")) show_info = true;
         else if (!SDL_strcmp(argv[i], "--pgxp-light")) nr_pgxp_light = true;
@@ -494,6 +496,17 @@ int main(int argc, char **argv)
 #else
         down = read_touch(w, h) | read_gamepad(pad);
 #endif
+        /* Mods: selama video intro diputar (MDEC aktif), tekan START/X bergantian */
+        if (skip_intro && a.frame < 5400) {
+            static u32 lalu, diam = 60, hitung;
+            u32 kini = a.p->mdec.decodes;
+            diam = kini != lalu ? 0 : diam + 1;
+            lalu = kini;
+            if (diam < 10) {
+                if (hitung % 20 < 4) down |= (hitung / 20) % 2 ? PAD_CROSS : PAD_START;
+                hitung++;
+            }
+        }
         a.pad_pressed[0] = down;
         { extern bool nr_ws_hud_corners; nr_ws_hud_corners = (pad != NULL); }
         if (!info_done) {
