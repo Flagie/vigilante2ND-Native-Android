@@ -273,6 +273,7 @@ static void accept_word(psx *p, u32 v)
             m->decodes++;
             m->words_left = v & 0xFFFF;
             m->in_len = 0;
+            m->out_len = m->out_pos = 0;
             if (m->words_left == 0) m->state = 0;
         } else if (c == 2) {
             m->state = 2;
@@ -333,6 +334,7 @@ void mdec_write(psx *p, u32 reg, u32 v)
     if (v & 0x80000000u) {
         m->state = 0;
         m->in_len = m->out_len = m->out_pos = 0;
+        m->words_left = 0;
         m->status = 0x80040000u;
     }
     m->dma_in_enabled = (v >> 30) & 1;
