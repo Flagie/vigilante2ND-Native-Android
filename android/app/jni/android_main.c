@@ -515,7 +515,7 @@ int main(int argc, char **argv)
 #else
         down = read_touch(w, h) | read_gamepad(pad);
 #endif
-        /* Mods: lewati video intro pertama saja (berhenti jika intro selesai atau pengguna menekan tombol) */
+        /* Mods: lewati cutscene intro otomatis dengan SELECT+START (berhenti jika intro selesai atau pengguna menekan tombol) */
         if (skip_intro && a.frame < 5400) {
             static u32 lalu, diam = 60, hitung;
             static bool pernah_mdec, selesai;
@@ -529,10 +529,10 @@ int main(int argc, char **argv)
                     diam++;
                 }
                 lalu = kini;
-                if (pernah_mdec && diam >= 30) {
-                    selesai = true; /* video intro sudah berhenti */
-                } else if (diam < 10 && hitung < 180) {
-                    if (hitung % 20 < 4) down |= (hitung / 20) % 2 ? PAD_CROSS : PAD_START;
+                if (pernah_mdec && diam >= 180) {
+                    selesai = true; /* semua video intro sudah selesai (~3 detik tanpa MDEC) */
+                } else if (diam < 10 && hitung < 300) {
+                    if (hitung % 24 < 6) down |= PAD_SELECT | PAD_START;
                     hitung++;
                 }
             }
