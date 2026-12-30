@@ -496,15 +496,26 @@ int main(int argc, char **argv)
 #else
         down = read_touch(w, h) | read_gamepad(pad);
 #endif
-        /* Mods: selama video intro diputar (MDEC aktif), tekan START/X bergantian */
+        /* Mods: lewati video intro pertama saja (berhenti jika intro selesai atau pengguna menekan tombol) */
         if (skip_intro && a.frame < 5400) {
             static u32 lalu, diam = 60, hitung;
+            static bool pernah_mdec, selesai;
             u32 kini = a.p->mdec.decodes;
-            diam = kini != lalu ? 0 : diam + 1;
-            lalu = kini;
-            if (diam < 10) {
-                if (hitung % 20 < 4) down |= (hitung / 20) % 2 ? PAD_CROSS : PAD_START;
-                hitung++;
+            if (down != 0) selesai = true;
+            if (!selesai) {
+                if (kini != lalu) {
+                    pernah_mdec = true;
+                    diam = 0;
+                } else {
+                    diam++;
+                }
+                lalu = kini;
+                if (pernah_mdec && diam >= 30) {
+                    selesai = true; /* video intro sudah berhenti */
+                } else if (diam < 10 && hitung < 180) {
+                    if (hitung % 20 < 4) down |= (hitung / 20) % 2 ? PAD_CROSS : PAD_START;
+                    hitung++;
+                }
             }
         }
         a.pad_pressed[0] = down;
