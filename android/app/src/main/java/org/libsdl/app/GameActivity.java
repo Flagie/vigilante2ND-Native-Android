@@ -75,7 +75,9 @@ public class GameActivity extends SDLActivity {
         if (p.getInt("gpu", 1) == 1) a.add("--gpu"); // bawaan: GPU
         int cpuOc = p.getInt("cpu", 0);
         if (cpuOc > 0) { a.add("--overclock"); a.add(String.valueOf(cpuOc + 1)); }
-        if (p.getInt("fps30", 1) == 1) a.add("--fps30"); // layar 30 fps
+        int fpsMode = p.getInt("fpsmode", 2); // 0 = 60, 1 = 30, 2 = FreeSync
+        if (fpsMode == 1) a.add("--fps30"); // layar 30 fps
+        else if (fpsMode == 2) a.add("--freesync"); // present adaptif (FreeSync)
         if (getSharedPreferences("rumble", MODE_PRIVATE).getInt("debug_log", 0) == 1) a.add("--log");
         return a.toArray(new String[0]);
     }

@@ -201,7 +201,7 @@ public class LauncherActivity extends Activity {
         } else if (tab == 1) {
             option(rows, "Renderer", "gpu", 1, "CPU", "GPU (beta)");
             option(rows, "CPU overclock", "cpu", 0, "1x", "2x", "3x", "4x");
-            option(rows, t("Screen FPS", "FPS layar"), "fps30", 1, "60", "30");
+            option(rows, t("Screen FPS", "FPS layar"), "fpsmode", 2, "60", "30", "FreeSync");
             // Display API (Vulkan) hidden until a native Vulkan backend exists; OpenGL ES 3.2 is locked at 60 FPS.
             option(rows, t("Texture filter", "Filter tekstur"), "filter", 0, off, "1", "2");
             option(rows, "Anti-aliasing", "aa", 0, off, "2x", "4x");
