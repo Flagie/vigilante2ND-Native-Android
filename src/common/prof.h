@@ -14,5 +14,5 @@ static inline uint64_t nr_prof_now(void)
 static inline uint64_t nr_prof_now(void) { return 0; }
 #endif
 /* nanodetik terkumpul: gambar konsol, suara, render software (SSAA/widescreen) */
-extern uint64_t nr_prof_gpu, nr_prof_spu, nr_prof_swr;
+extern uint64_t nr_prof_gpu, nr_prof_spu, nr_prof_swr, nr_prof_mdec;
 #endif

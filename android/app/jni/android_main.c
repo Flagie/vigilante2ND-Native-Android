@@ -433,6 +433,8 @@ int main(int argc, char **argv)
     unsigned since_flip = 0;
     unsigned skip_pres = 0, skip_streak = 0;
     unsigned tick = 0;
+    u32 vid_cmd = 0, vid_ticks = 0;
+    double vid_min = 0, vid_max = 0;
     unsigned shown = 0;   /* gambar yang benar-benar ditampilkan */
     for (i = 1; i < argc && nargs < 24; i++) {
         if (!SDL_strcmp(argv[i], "--sharp")) sharp = true; /* khusus Android */
@@ -567,6 +569,22 @@ int main(int argc, char **argv)
         t0 = SDL_GetTicksNS();
         if (dbg_enabled()) dbg_begin(dbg_sec_emu);
         nr_app_frame(&a);
+        { /* pengukur video: jarak antar gambar MDEC (ms) */
+            static u32 seen;
+            static Uint64 prev;
+            if (a.p->mdec.decodes != seen) {
+                Uint64 t = SDL_GetTicksNS();
+                double gap = prev ? (t - prev) / 1e6 : 0.0;
+                vid_cmd += a.p->mdec.decodes - seen;
+                seen = a.p->mdec.decodes;
+                prev = t;
+                vid_ticks++;
+                if (gap > 0 && gap < 500) { /* abaikan jeda antar video */
+                    if (vid_min == 0 || gap < vid_min) vid_min = gap;
+                    if (gap > vid_max) vid_max = gap;
+                }
+            }
+        }
         dbg_stall_tick(&macet, a.p->gpu.prims, a.p->cpu.pc, stall_dump, a.p);
         if (dbg_enabled()) dbg_end(dbg_sec_emu);
         t1 = SDL_GetTicksNS();
@@ -747,6 +765,12 @@ int main(int argc, char **argv)
                     (unsigned long long)((a.p->gpu.prims - st.prims) / 60), (unsigned long long)(st.cmds / 60), st.starved);
             if (freesync) NR_INFO("adaptif", "present dilewati %u/60", skip_pres);
             skip_pres = 0;
+            if (vid_cmd)
+                NR_INFO("video", "perintah mdec %u, tick bergambar %u, jarak %.0f..%.0f ms, decode total %.1f ms",
+                        vid_cmd, vid_ticks, vid_min, vid_max, nr_prof_mdec / 1e6);
+            vid_cmd = vid_ticks = 0;
+            vid_min = vid_max = 0;
+            nr_prof_mdec = 0;
             {
                 double g = nr_prof_gpu / 60e6, s = nr_prof_spu / 60e6, r = nr_prof_swr / 60e6;
                 NR_INFO("rinci", "isi emu rata ms: gambar-konsol %.1f suara %.1f render-software %.1f cpu+lain %.1f",

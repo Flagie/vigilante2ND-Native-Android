@@ -3,6 +3,7 @@
  * into 4/8/15/24-bit pixels. Output is produced in the order DMA1 delivers it
  * (16x16 macroblocks in row-major order for colour modes). */
 #include "psx.h"
+#include "common/prof.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -298,7 +299,9 @@ static void accept_word(psx *p, u32 v)
         m->in[m->in_len++] = (u16)v;
         m->in[m->in_len++] = (u16)(v >> 16);
         if (--m->words_left == 0) {
+            uint64_t t = nr_prof_now();
             run_decode(p);
+            nr_prof_mdec += nr_prof_now() - t;
             m->state = 0;
         }
         return;
