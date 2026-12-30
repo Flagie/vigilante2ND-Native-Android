@@ -690,7 +690,7 @@ static void pgxp_sort_frame(psx_gpu *g, nr_rlist *l)
      * without drawing at 30 fps) keeps the last choice. */
     {
         bool before = c->ws_pillarbox;
-        if (nr_ws_menu_stretch && covered >= 0.9f && n3d < 1500u) {
+        if (nr_ws_menu_stretch && covered >= 0.9f && n3d < 400u && g->frame_count - c->ws_last3d > 8) {
             /* menu pilih mobil/map: latar 2D penuh dengan sedikit 3D */
             c->ws_pillarbox = true;
         } else if (n3d >= NR_WS_MIN_3D) {
