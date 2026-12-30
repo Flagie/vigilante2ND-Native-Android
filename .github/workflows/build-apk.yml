@@ -31,7 +31,7 @@ jobs:
       - name: Atur versi otomatis
         run: |
           G=android/app/build.gradle
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" "$G"
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.1.${{ github.run_number }}\"/" "$G"
           grep -E "versionCode|versionName" "$G"
 
       - name: Build APK
@@ -64,11 +64,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v8-v1.0.${{ github.run_number }}"
-          APK="Vigilante-8-2nd-Offense-Flagie-v1.0.${{ github.run_number }}.apk"
+          N=$(printf '%03d' "${{ github.run_number }}")
+          TAG="v8-v1.1.$N"
+          APK="Vigilante-8-2nd-Offense-Flagie-v1.1.$N.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Vigilante 8 2nd Offense(Flagie) v1.0.${{ github.run_number }}" --generate-notes --latest
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Vigilante 8 2nd Offense(Flagie) v1.1.$N" --generate-notes --latest
           fi
