@@ -14,6 +14,7 @@
  * Approximations: seek times; XA resampled linearly to 44100 Hz (the drive
  * uses a 6x interpolation filter). */
 #include "psx.h"
+#include "common/prof.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -640,6 +641,9 @@ void cdrom_read_event(psx *p)
         p->pcprof->sector_hits[c->cur_lba] = 1;
     c->cur_lba++;
     c->sectors_read++;
+    /* diag: potongan pertama tiap frame video STR yang lewat dari disc */
+    if (raw[24] == 0x60 && raw[25] == 0x01 && raw[26] == 0x01 && raw[27] == 0x80 && raw[28] == 0 && raw[29] == 0)
+        nr_str_frames++;
     /* XA-ADPCM enabled: audio sectors (Form 2, real-time audio) go to the
      * decoder instead of the CPU; with the filter on, only the selected
      * file/channel is played and other audio sectors are skipped */
@@ -647,6 +651,7 @@ void cdrom_read_event(psx *p)
         if (!(c->mode & 0x08) || (raw[16] == c->filter_file && raw[17] == c->filter_chan)) xa_sector(p, raw);
     } else if (c->irq_flags & 7) {
         /* Host has not acknowledged the previous INT yet: buffer (overrun drops older). */
+        if (c->has_pending_sector) nr_cd_lost++; /* diag: sektor tertimpa */
         memcpy(c->pending_sector, raw, sizeof(raw));
         c->has_pending_sector = true;
     } else {

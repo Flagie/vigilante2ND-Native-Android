@@ -765,9 +765,11 @@ int main(int argc, char **argv)
                     (unsigned long long)((a.p->gpu.prims - st.prims) / 60), (unsigned long long)(st.cmds / 60), st.starved);
             if (freesync) NR_INFO("adaptif", "present dilewati %u/60", skip_pres);
             skip_pres = 0;
-            if (vid_cmd)
-                NR_INFO("video", "perintah mdec %u, tick bergambar %u, jarak %.0f..%.0f ms, decode total %.1f ms",
-                        vid_cmd, vid_ticks, vid_min, vid_max, nr_prof_mdec / 1e6);
+            if (vid_cmd || nr_str_frames)
+                NR_INFO("video", "perintah mdec %u, tick bergambar %u, jarak %.0f..%.0f ms, decode total %.1f ms, frame di disc %u, sektor tertimpa %u",
+                        vid_cmd, vid_ticks, vid_min, vid_max, nr_prof_mdec / 1e6,
+                        (unsigned)nr_str_frames, (unsigned)nr_cd_lost);
+            nr_str_frames = nr_cd_lost = 0;
             vid_cmd = vid_ticks = 0;
             vid_min = vid_max = 0;
             nr_prof_mdec = 0;
