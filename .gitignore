@@ -1,0 +1,76 @@
+# Prerequisites
+*.d
+
+# Object files
+*.o
+*.ko
+*.obj
+*.elf
+
+# Linker output
+*.ilk
+*.map
+*.exp
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lo
+
+# Shared objects (inc. Windows DLLs)
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
+
+# debug information files
+*.dwo
+
+# NR Engine build output
+build/
+build-*/
+dist/
+
+# Never commit game data or user files
+gamedata/
+*.cue
+*.bin
+*.iso
+*.img
+*.chd
+# the only CHD allowed: synthetic test data (tests/data/gen_chd_synth.py)
+!tests/data/chd_synth.chd
+*.mcd
+*.mcr
+*.nrs
+nrengine.ini
+nrengine.log
+screenshots/
